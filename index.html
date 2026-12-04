@@ -165,13 +165,15 @@ let wakeLock = null;
 
 async function keepScreenAwake() {
     if (!("wakeLock" in navigator)) {
+        alert("Wake Lock is not supported");
         return;
     }
 
     try {
         wakeLock = await navigator.wakeLock.request("screen");
+        alert("Wake Lock activated");
     } catch (error) {
-        console.log("Wake lock failed:", error);
+        alert("Wake Lock failed: " + error.message);
     }
 }
    
