@@ -161,6 +161,20 @@ function flashButton(button) {
     }, 100);
 }
 
+let wakeLock = null;
+
+async function keepScreenAwake() {
+    if (!("wakeLock" in navigator)) {
+        return;
+    }
+
+    try {
+        wakeLock = await navigator.wakeLock.request("screen");
+    } catch (error) {
+        console.log("Wake lock failed:", error);
+    }
+}
+   
    
 // Create buttons 0–20
 for (let i = 1; i <= 20; i++) {
@@ -308,7 +322,9 @@ function exportCSV() {
 }
 
 updateDisplay();
+keepScreenAwake();
 
+   
 </script>
 
 </body>
