@@ -149,7 +149,7 @@
 
 <script>
 
-let numbers = JSON.parse(localStorage.getItem("numbers") || "[]");
+let numbers = JSON.parse(localStorage.getItem("lightning_numbers") || "[]");
 
 const grid = document.getElementById("numberGrid");
 
@@ -245,7 +245,7 @@ function clearAll() {
 
 function save() {
 
-    localStorage.setItem("numbers", JSON.stringify(numbers));
+    localStorage.setItem("lightning_numbers", JSON.stringify(numbers));
 }
 
 function updateDisplay() {
