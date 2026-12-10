@@ -213,6 +213,8 @@ grid.appendChild(nullButton);
 
 function recordNumber(number) {
 
+   if (numbers.length >= 21) return;
+
     numbers.push(number);
 
     save();
