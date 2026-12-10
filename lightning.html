@@ -132,7 +132,7 @@
     <div class="grid" id="numberGrid"></div>
 
     <div class="info">
-        Recorded: <strong id="count">0</strong>
+        Ziel: <strong id="count">1</strong>
     </div>
 
     <div class="actions">
@@ -252,10 +252,10 @@ function save() {
 
 function updateDisplay() {
 
-    document.getElementById("count").textContent = numbers.length;
-
-    document.getElementById("count").style.color =
-        numbers.length % 3 === 0 ? "green" : "red";
+document.getElementById("count").textContent =
+    numbers.length >= 21 ? "Finished" :
+    numbers.length === 20 ? "Bullseye" :
+    numbers.length + 1;
 
     if (numbers.length === 0) {
 
