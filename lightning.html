@@ -31,11 +31,12 @@
         font-size: 26px;
     }
 
-    #last {
-        text-align: center;
-        font-size: 22px;
-        margin-bottom: 15px;
-    }
+#last {
+    display: flex;
+    justify-content: space-between;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
 
     #lastNumber {
         font-weight: bold;
@@ -125,15 +126,12 @@
 
     <h1>Blitzrunde</h1>
 
-    <div id="last">
-        Last: <span id="lastNumber">—</span>
-    </div>
+<div id="last">
+    <div>Last: <span id="lastNumber">—</span></div>
+    <div>Ziel: <strong id="count">1</strong></div>
+</div>
 
     <div class="grid" id="numberGrid"></div>
-
-    <div class="info">
-        Ziel: <strong id="count">1</strong>
-    </div>
 
     <div class="actions">
         <button class="action" onclick="undo()">UNDO</button>
