@@ -63,6 +63,10 @@
     color: white;
    }
 
+   .number.flashMiss {
+    background-color: #dc3545;
+    color: white;
+}
 
    
 
@@ -151,11 +155,18 @@ let numbers = JSON.parse(localStorage.getItem("lightning_numbers") || "[]");
 
 const grid = document.getElementById("numberGrid");
 
-function flashButton(button) {
-    button.classList.add("flash");
+function flashButton(button, number) {
+
+    if (numbers.length >= 21) return;
+
+    const target = numbers.length === 20 ? 25 : numbers.length + 1;
+
+    const flashClass = number === target ? "flash" : "flashMiss";
+
+    button.classList.add(flashClass);
 
     setTimeout(function() {
-        button.classList.remove("flash");
+        button.classList.remove(flashClass);
     }, 100);
 }
 
@@ -169,7 +180,7 @@ for (let i = 1; i <= 20; i++) {
     button.textContent = i;
 
    button.onclick = function() {
-    flashButton(button);
+    flashButton(button, i);
     recordNumber(i);
    };
 
@@ -183,7 +194,7 @@ bullButton.className = "number special";
 bullButton.textContent = "Bullseye";
 
 bullButton.onclick = function() {
-    flashButton(bullButton);
+    flashButton(bullButton, 25);
     recordNumber(25);
 };
 
@@ -201,7 +212,7 @@ nullButton.className = "number special";
 nullButton.textContent = "NULL";
 
 nullButton.onclick = function() {
-    flashButton(nullButton);
+    flashButton(nullButton, 0);
     recordNumber(0);
 };
 
