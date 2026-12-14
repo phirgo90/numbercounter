@@ -31,6 +31,24 @@
         font-size: 26px;
     }
 
+.header {
+    position: relative;
+}
+
+.back {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #ddd;
+    color: #333;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+}
+   
+
 #last {
     display: flex;
     justify-content: space-between;
@@ -89,6 +107,7 @@
         display: grid;
         grid-template-columns: 1fr 1fr;
         gap: 8px;
+        margin-top: 20px;
     }
 
     .action {
@@ -128,7 +147,13 @@
 
 <div class="container">
 
+    <div class="header">
+    <a class="back" href="index.html">← Menu</a>
     <h1>Blitzrunde</h1>
+</div>
+
+   
+   
 
 <div id="last">
     <div>Last: <span id="lastNumber">—</span></div>
