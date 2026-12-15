@@ -69,7 +69,7 @@
         </fieldset>
         <button type="submit">Einstellungen speichern</button>
         <p id="status" role="status"></p>
-        <p class="hint">Die Spielseite kommt im nächsten Schritt.</p>
+        <button type="submit" id="open-game">Zur Spielseite</button>
     </form>
 </main>
 <script>
@@ -139,6 +139,10 @@
         );
         try {
             localStorage.setItem(storageKey, JSON.stringify({ startScore: score, players }));
+            if (event.submitter?.id === "open-game") {
+                window.location.assign("classic-darts.html");
+                return;
+            }
             status.textContent = "Einstellungen gespeichert.";
         } catch {
             status.textContent = "Die Einstellungen konnten in diesem Browser nicht gespeichert werden.";

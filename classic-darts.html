@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic Darts · Spiel</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; color: #171717; }
+        main { max-width: 420px; margin: 0 auto; }
+        a { color: #222; }
+        ul { list-style: none; padding: 0; display: grid; gap: 8px; }
+        li {
+            display: flex; justify-content: space-between; gap: 12px;
+            padding: 12px; border: 1px solid #aaa; border-radius: 10px;
+            overflow-wrap: anywhere;
+        }
+        li strong { flex-shrink: 0; }
+        .hint { color: #505050; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="classic-darts-setup.html">← Einstellungen</a>
+    <h1>Classic Darts</h1>
+    <p id="missing" hidden>Wähle zuerst den Startscore und die Spieler in den <a href="classic-darts-setup.html">Einstellungen</a>.</p>
+    <section id="game" aria-labelledby="score-heading" hidden>
+        <h2 id="score-heading">Startscore: <span id="score"></span></h2>
+        <ul id="players" aria-label="Spieler und Startscore"></ul>
+        <p class="hint">Die Wurfeingabe kommt als Nächstes.</p>
+    </section>
+</main>
+<script>
+    const storageKey = "classic_darts_setup";
+    let setup;
+    try {
+        setup = JSON.parse(localStorage.getItem(storageKey));
+    } catch {
+        // Missing or unavailable storage is handled just like missing setup.
+    }
+
+    if (setup && Number.isSafeInteger(setup.startScore) && setup.startScore > 0 &&
+        Array.isArray(setup.players) && setup.players.length >= 1 && setup.players.length <= 4 &&
+        setup.players.every((player) => typeof player === "string" && player.trim())) {
+        document.getElementById("score").textContent = setup.startScore;
+        const players = document.getElementById("players");
+        for (const player of setup.players) {
+            const row = document.createElement("li");
+            const name = document.createElement("span");
+            const score = document.createElement("strong");
+            name.textContent = player;
+            score.textContent = setup.startScore;
+            row.append(name, score);
+            players.append(row);
+        }
+        document.getElementById("game").hidden = false;
+    } else {
+        document.getElementById("missing").hidden = false;
+    }
+</script>
+</body>
+</html>
