@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic Darts · Einstellungen</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; color: #171717; }
+        main { max-width: 420px; margin: 0 auto; }
+        a { color: #222; }
+        form { display: grid; gap: 18px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; }
+        input, select, button {
+            width: 100%; min-height: 46px; padding: 10px 12px;
+            font: inherit; border: 1px solid #777; border-radius: 10px;
+            background: #fff; color: inherit;
+        }
+        button { cursor: pointer; background: #eee; font-weight: bold; }
+        fieldset { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid #aaa; border-radius: 10px; }
+        legend { font-weight: bold; }
+        .hint { margin: 6px 0 0; color: #505050; font-size: .9rem; }
+        #status { margin: 0; min-height: 1.2em; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="index.html">← Menü</a>
+    <h1>Classic Darts</h1>
+    <form id="setup">
+        <div>
+            <label for="start-score">Startscore</label>
+            <input id="start-score" type="number" inputmode="numeric" min="1" step="1" value="501" required>
+        </div>
+        <div>
+            <label for="player-count">Spieleranzahl</label>
+            <select id="player-count">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+            </select>
+        </div>
+        <fieldset>
+            <legend>Spielernamen</legend>
+            <p class="hint">Ohne Namen steht hier „Spieler 1“, „Spieler 2“ usw.</p>
+            <div id="player-fields"></div>
+        </fieldset>
+        <button type="submit">Einstellungen speichern</button>
+        <p id="status" role="status"></p>
+        <p class="hint">Die Spielseite kommt im nächsten Schritt.</p>
+    </form>
+</main>
+<script>
+    const storageKey = "classic_darts_setup";
+    const form = document.getElementById("setup");
+    const startScore = document.getElementById("start-score");
+    const playerCount = document.getElementById("player-count");
+    const playerFields = document.getElementById("player-fields");
+    const status = document.getElementById("status");
+    const nameInputs = [];
+    const nameRows = [];
+
+    function showPlayerFields() {
+        const count = Number(playerCount.value);
+        nameRows.forEach((row, i) => { row.hidden = i >= count; });
+    }
+
+    for (let i = 0; i < 4; i++) {
+        const row = document.createElement("p");
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.id = "player-" + (i + 1);
+        input.type = "text";
+        input.maxLength = 40;
+        input.placeholder = "Spieler " + (i + 1);
+        label.htmlFor = input.id;
+        label.textContent = input.placeholder;
+        row.append(label, input);
+        playerFields.append(row);
+        nameRows.push(row);
+        nameInputs.push(input);
+    }
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && Number.isSafeInteger(saved.startScore) && saved.startScore > 0) {
+            startScore.value = String(saved.startScore);
+        }
+        if (saved && Array.isArray(saved.players) && saved.players.length >= 1 && saved.players.length <= 4) {
+            playerCount.value = String(saved.players.length);
+            saved.players.forEach((name, i) => {
+                if (typeof name === "string") nameInputs[i].value = name.slice(0, 40);
+            });
+        }
+    } catch {
+        // Keep defaults if stored settings are unavailable or invalid.
+    }
+    showPlayerFields();
+
+    playerCount.addEventListener("change", showPlayerFields);
+    form.addEventListener("input", () => { status.textContent = ""; });
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const score = startScore.valueAsNumber;
+        if (!Number.isSafeInteger(score) || score < 1) {
+            status.textContent = "Bitte gib einen positiven ganzzahligen Startscore ein.";
+            return;
+        }
+
+        const players = nameInputs.slice(0, Number(playerCount.value)).map((input, i) =>
+            input.value.trim() || "Spieler " + (i + 1)
+        );
+        try {
+            localStorage.setItem(storageKey, JSON.stringify({ startScore: score, players }));
+            status.textContent = "Einstellungen gespeichert.";
+        } catch {
+            status.textContent = "Die Einstellungen konnten in diesem Browser nicht gespeichert werden.";
+        }
+    });
+</script>
+</body>
+</html>
