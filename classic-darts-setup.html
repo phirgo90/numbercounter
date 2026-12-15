@@ -11,11 +11,20 @@
         a { color: #222; }
         form { display: grid; gap: 18px; }
         label { display: block; font-weight: bold; margin-bottom: 6px; }
-        input, select, button {
+        input:not([type="radio"]), button {
             width: 100%; min-height: 46px; padding: 10px 12px;
             font: inherit; border: 1px solid #777; border-radius: 10px;
             background: #fff; color: inherit;
         }
+        .count-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .count-option { position: relative; }
+        .count-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .count-option label {
+            display: grid; place-items: center; min-height: 46px; margin: 0;
+            border: 1px solid #777; border-radius: 10px; cursor: pointer;
+        }
+        .count-option input:checked + label { background: #222; color: #fff; border-color: #222; }
+        .count-option input:focus-visible + label { outline: 2px solid #222; outline-offset: 3px; }
         button { cursor: pointer; background: #eee; font-weight: bold; }
         fieldset { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid #aaa; border-radius: 10px; }
         legend { font-weight: bold; }
@@ -32,15 +41,27 @@
             <label for="start-score">Startscore</label>
             <input id="start-score" type="number" inputmode="numeric" min="1" step="1" value="501" required>
         </div>
-        <div>
-            <label for="player-count">Spieleranzahl</label>
-            <select id="player-count">
-                <option value="1">1</option>
-                <option value="2">2</option>
-                <option value="3">3</option>
-                <option value="4">4</option>
-            </select>
-        </div>
+        <fieldset id="player-count">
+            <legend>Spieleranzahl</legend>
+            <div class="count-options">
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-1" value="1" checked>
+                    <label for="count-1">1</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-2" value="2">
+                    <label for="count-2">2</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-3" value="3">
+                    <label for="count-3">3</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-4" value="4">
+                    <label for="count-4">4</label>
+                </div>
+            </div>
+        </fieldset>
         <fieldset>
             <legend>Spielernamen</legend>
             <p class="hint">Ohne Namen steht hier „Spieler 1“, „Spieler 2“ usw.</p>
@@ -56,13 +77,18 @@
     const form = document.getElementById("setup");
     const startScore = document.getElementById("start-score");
     const playerCount = document.getElementById("player-count");
+    const countOptions = [...playerCount.querySelectorAll('input[name="player-count"]')];
     const playerFields = document.getElementById("player-fields");
     const status = document.getElementById("status");
     const nameInputs = [];
     const nameRows = [];
 
+    function selectedPlayerCount() {
+        return Number(countOptions.find((option) => option.checked).value);
+    }
+
     function showPlayerFields() {
-        const count = Number(playerCount.value);
+        const count = selectedPlayerCount();
         nameRows.forEach((row, i) => { row.hidden = i >= count; });
     }
 
@@ -88,7 +114,7 @@
             startScore.value = String(saved.startScore);
         }
         if (saved && Array.isArray(saved.players) && saved.players.length >= 1 && saved.players.length <= 4) {
-            playerCount.value = String(saved.players.length);
+            countOptions[saved.players.length - 1].checked = true;
             saved.players.forEach((name, i) => {
                 if (typeof name === "string") nameInputs[i].value = name.slice(0, 40);
             });
@@ -108,7 +134,7 @@
             return;
         }
 
-        const players = nameInputs.slice(0, Number(playerCount.value)).map((input, i) =>
+        const players = nameInputs.slice(0, selectedPlayerCount()).map((input, i) =>
             input.value.trim() || "Spieler " + (i + 1)
         );
         try {
