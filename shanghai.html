@@ -122,10 +122,10 @@
         nextScores[active] += points;
         const turnEnds = dartsInTurn === 2;
         const roundEnds = turnEnds && active === scores.length - 1;
-        const finished = roundEnds && target === 20;
+        const finished = roundEnds && target === 25;
         return {
             scores: nextScores, active: turnEnds ? (active + 1) % scores.length : active,
-            target: roundEnds && !finished ? target + 1 : target,
+            target: roundEnds && !finished ? (target === 20 ? 25 : target + 1) : target,
             dartsInTurn: turnEnds ? 0 : dartsInTurn + 1,
             finished, last: { player: active, target, points, dart }
         };
@@ -177,7 +177,7 @@
 
         function render() {
             const finished = state.finished;
-            get("target").textContent = finished ? "Spiel beendet" : "Ziel: " + state.target;
+            get("target").textContent = finished ? "Spiel beendet" : "Ziel: " + (state.target === 25 ? "Bull" : state.target);
             const best = Math.max(...state.scores);
             const leaders = setup.players.filter((_, i) => state.scores[i] === best);
             get("turn").textContent = finished
@@ -213,7 +213,7 @@
             save();
             render();
             const name = setup.players[state.last.player];
-            get("announcement").textContent = name + " · Ziel " + state.last.target + ": " +
+            get("announcement").textContent = name +  " · Ziel " + (state.last.target === 25 ? "Bull" : state.last.target) + ": " +
                 dartLabel(dart) + " → " + state.last.points + " Punkte.";
             get("announcement").style.color = state.last.points > 0 ? "#17652e" : "#b42318";
         }
