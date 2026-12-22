@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shanghai · Einstellungen</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 20px; font-family: Arial, sans-serif; color: #171717; }
+        main { max-width: 420px; margin: 0 auto; }
+        a { color: #222; }
+        h1 { text-align: center; }
+        form { display: grid; gap: 18px; }
+        label { display: block; font-weight: bold; margin-bottom: 6px; }
+        input:not([type="radio"]), button {
+            width: 100%; min-height: 46px; padding: 10px 12px;
+            font: inherit; border: 1px solid #777; border-radius: 10px;
+            background: #fff; color: inherit;
+        }
+        .count-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+        .count-option { position: relative; }
+        .count-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+        .count-option label {
+            display: grid; place-items: center; min-height: 46px; margin: 0;
+            border: 1px solid #777; border-radius: 10px; cursor: pointer;
+        }
+        .count-option input:checked + label { background: #222; color: #fff; border-color: #222; }
+        .count-option input:focus-visible + label { outline: 2px solid #222; outline-offset: 3px; }
+        button { cursor: pointer; background: #eee; font-weight: bold; }
+        fieldset { display: grid; gap: 12px; margin: 0; padding: 12px; border: 1px solid #aaa; border-radius: 10px; }
+        legend { font-weight: bold; }
+        .hint { margin: 6px 0 0; color: #505050; font-size: .9rem; }
+        #status { margin: 0; min-height: 1.2em; }
+    </style>
+</head>
+<body>
+<main>
+    <a href="index.html">← Menü</a>
+    <h1>Shanghai</h1>
+    <p class="hint">Jeder Spieler hat drei Würfe pro Zielfeld (1–20). Nur das aktuelle Zielfeld zählt; Single, Double und Triple ergeben die entsprechenden Punkte.</p>
+    <form id="setup">
+        <fieldset id="player-count">
+            <legend>Spieleranzahl</legend>
+            <div class="count-options">
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-1" value="1" checked>
+                    <label for="count-1">1</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-2" value="2">
+                    <label for="count-2">2</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-3" value="3">
+                    <label for="count-3">3</label>
+                </div>
+                <div class="count-option">
+                    <input type="radio" name="player-count" id="count-4" value="4">
+                    <label for="count-4">4</label>
+                </div>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Spielernamen</legend>
+            <p class="hint">Ohne Namen steht hier „Spieler 1“, „Spieler 2“ usw.</p>
+            <div id="player-fields"></div>
+        </fieldset>
+        <button type="submit">Einstellungen speichern</button>
+        <p id="status" role="status"></p>
+        <button type="submit" id="open-game">Zur Spielseite</button>
+    </form>
+</main>
+<script>
+    const storageKey = "shanghai_setup";
+    const form = document.getElementById("setup");
+    const playerCount = document.getElementById("player-count");
+    const countOptions = [...playerCount.querySelectorAll('input[name="player-count"]')];
+    const playerFields = document.getElementById("player-fields");
+    const status = document.getElementById("status");
+    const nameInputs = [];
+    const nameRows = [];
+
+    function selectedPlayerCount() {
+        return Number(countOptions.find((option) => option.checked).value);
+    }
+
+    function showPlayerFields() {
+        const count = selectedPlayerCount();
+        nameRows.forEach((row, i) => { row.hidden = i >= count; });
+    }
+
+    for (let i = 0; i < 4; i++) {
+        const row = document.createElement("p");
+        const label = document.createElement("label");
+        const input = document.createElement("input");
+        input.id = "player-" + (i + 1);
+        input.type = "text";
+        input.maxLength = 40;
+        input.placeholder = "Spieler " + (i + 1);
+        label.htmlFor = input.id;
+        label.textContent = input.placeholder;
+        row.append(label, input);
+        playerFields.append(row);
+        nameRows.push(row);
+        nameInputs.push(input);
+    }
+
+    try {
+        const saved = JSON.parse(localStorage.getItem(storageKey));
+        if (saved && Array.isArray(saved.players) && saved.players.length >= 1 && saved.players.length <= 4) {
+            countOptions[saved.players.length - 1].checked = true;
+            saved.players.forEach((name, i) => {
+                if (typeof name === "string") nameInputs[i].value = name.slice(0, 40);
+            });
+        }
+    } catch {
+        // Keep defaults if stored settings are unavailable or invalid.
+    }
+    showPlayerFields();
+
+    playerCount.addEventListener("change", showPlayerFields);
+    form.addEventListener("input", () => { status.textContent = ""; });
+    form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const players = nameInputs.slice(0, selectedPlayerCount()).map((input, i) =>
+            input.value.trim() || "Spieler " + (i + 1)
+        );
+        try {
+            let savedGame = null;
+            try { savedGame = JSON.parse(localStorage.getItem("shanghai_game_v1")); } catch {}
+            const signature = JSON.stringify(players);
+            if (savedGame?.signature !== signature && savedGame?.history?.length &&
+                !window.confirm("Andere Spieler gewählt. Mit einer neuen Runde wird der alte Spielstand ersetzt. Möchtest du fortfahren?")) {
+                status.textContent = "Wähle die bisherigen Spieler, um das alte Spiel zu öffnen und zu exportieren.";
+                return;
+            }
+            localStorage.setItem(storageKey, JSON.stringify({ players }));
+            if (event.submitter?.id === "open-game") {
+                window.location.assign("shanghai.html");
+                return;
+            }
+            status.textContent = "Einstellungen gespeichert.";
+        } catch {
+            status.textContent = "Die Einstellungen konnten in diesem Browser nicht gespeichert werden.";
+        }
+    });
+</script>
+</body>
+</html>
