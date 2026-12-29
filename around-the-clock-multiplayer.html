@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Around the Clock (Multiplayer)</title>
+<style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        margin: 0;
+        padding: 15px;
+        font-family: Arial, sans-serif;
+        background: #f2f2f2;
+        color: #222;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: auto;
+    }
+
+    h1 {
+        text-align: center;
+        margin: 5px 0 10px;
+        font-size: 26px;
+    }
+
+.header {
+    position: relative;
+}
+
+.back {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #ddd;
+    color: #333;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 14px;
+    text-decoration: none;
+}
+   
+
+#last {
+    display: flex;
+    justify-content: space-between;
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+    #lastNumber {
+        font-weight: bold;
+    }
+
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+    }
+
+    .number {
+        height: 65px;
+        border: none;
+        border-radius: 12px;
+        background: white;
+        font-size: 24px;
+        font-weight: bold;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.15);
+    }
+
+   .number.flash {
+    background-color: #28a745;
+    color: white;
+   }
+
+   .number.flashMiss {
+    background-color: #dc3545;
+    color: white;
+}
+
+   
+
+   .special {
+    grid-column: span 2;
+   }
+
+    .number:active {
+        transform: scale(0.94);
+        background: #ddd;
+    }
+
+    .info {
+        text-align: center;
+        margin: 18px 0 10px;
+        font-size: 18px;
+    }
+
+    .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-top: 20px;
+    }
+
+    .action {
+        height: 55px;
+        border: none;
+        border-radius: 12px;
+        background: #333;
+        color: white;
+        font-size: 18px;
+        font-weight: bold;
+    }
+
+    .action:active {
+        transform: scale(0.96);
+        background: #555;
+    }
+
+    .export {
+        grid-column: 1 / -1;
+        background: #1677ff;
+    }
+
+    .history {
+        margin-top: 15px;
+        padding: 12px;
+        background: white;
+        border-radius: 12px;
+        min-height: 60px;
+        font-size: 18px;
+        line-height: 1.6;
+        word-wrap: break-word;
+    }
+
+    .header .back { position: static; transform: none; display: inline-block; margin-bottom: 4px; }
+    h1 { font-size: 24px; }
+    #turn { text-align: center; font-size: 20px; margin: 4px 0 8px; overflow-wrap: anywhere; }
+    #last { gap: 8px; align-items: center; margin-bottom: 8px; font-size: 20px; }
+    .players { list-style: none; margin: 5px 0 12px; padding: 0; display: grid; gap: 4px; }
+    .players li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: white; padding: 6px 9px; border-radius: 8px; border: 1px solid #ccc; font-size: 14px; }
+    .players li span { overflow-wrap: anywhere; min-width: 0; }
+    .players li strong { flex-shrink: 0; text-align: right; }
+    .players li[aria-current="true"] { border-color: #22783a; background: #e2f1e5; font-weight: bold; }
+    .number:disabled, .action:disabled { opacity: .5; }
+    .number { touch-action: manipulation; }
+    .actions { margin-top: 12px; }
+    .history { font-size: 14px; }
+    .history p { margin: 3px 0; overflow-wrap: anywhere; }
+    .hint { color: #555; font-size: 14px; }
+    @media (max-width: 380px) { .number.special { font-size: 21px; } #last { font-size: 18px; } }
+</style>
+<link rel="apple-touch-icon" sizes="180x180" href="dart-recorder-icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="dart-recorder-icon.png">
+<meta name="apple-mobile-web-app-title" content="Dart Recorder">
+</head>
+<body data-mode="clock">
+<div class="container">
+    <div class="header">
+        <a class="back" href="around-the-clock-multiplayer-setup.html">← Einstellungen</a>
+        <h1>Around the Clock (Multiplayer)</h1>
+    </div>
+    <p id="missing" hidden>Wähle zuerst die Spieler in den <a href="around-the-clock-multiplayer-setup.html">Einstellungen</a>.</p>
+    <section id="game" hidden>
+        <h2 id="turn" aria-live="polite"></h2>
+        <ul class="players" id="players" aria-label="Spieler und Spielstand"></ul>
+        <div id="last">
+            <div>Last: <span id="lastNumber">—</span></div>
+            <div>Ziel: <strong id="target">1</strong></div>
+        </div>
+        <div class="grid" id="numberGrid" aria-label="Wurfeingabe"></div>
+        <div class="actions">
+            <button type="button" class="action" id="undo">UNDO</button>
+            <button type="button" class="action" id="clear">CLEAR</button>
+            <button type="button" class="action export" id="export">EXPORT CSV</button>
+        </div>
+        
+        <p class="hint" id="storage-warning" hidden>Der Browser konnte den Spielstand nicht speichern.</p>
+    </section>
+</div>
+<script src="darts-multiplayer.js"></script>
+</body>
+</html>
