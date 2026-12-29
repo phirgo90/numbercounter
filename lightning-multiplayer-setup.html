@@ -40,7 +40,7 @@
 <main>
     <a href="index.html">← Menü</a>
     <h1>Blitzrunde (Multiplayer)</h1>
-    <p class="hint">Jeder Spieler hat 21 Würfe: je einen auf 1–20 und Bullseye. Das Ziel wechselt nach jedem Wurf, egal ob Treffer oder Fehlwurf. Nach drei Würfen ist der nächste Spieler dran. Die meisten Treffer gewinnen.</p>
+    <p class="hint">Jeder Spieler hat 21 Würfe: je einen auf 1–20 und Bullseye. Das Ziel wechselt nach jedem Wurf, egal ob Treffer oder Fehlwurf. Nach drei Würfen ist der nächste Spieler dran. Die meisten Punkte gewinnen.</p>
     <form id="setup">
         <fieldset id="player-count">
             <legend>Spieleranzahl</legend>
@@ -68,6 +68,20 @@
             <p class="hint">Ohne Namen steht hier „Spieler 1“, „Spieler 2“ usw.</p>
             <div id="player-fields"></div>
         </fieldset>
+        <fieldset>
+            <legend>Wertung</legend>
+            <p class="hint">Treffer = 1 Punkt. Knapp daneben wird nach der tatsächlichen Reihenfolge auf der Dartscheibe bewertet (z. B. Ziel 20: 1 oder 5 sind ±1 Feld).</p>
+            <div>
+                <label for="near1">Knapp (±1 Feld) – %</label>
+                <input id="near1" type="number" min="0" max="100" step="1" inputmode="numeric" value="50" required>
+            </div>
+            <div>
+                <label for="near2">Knapp (±2 Felder) – %</label>
+                <input id="near2" type="number" min="0" max="100" step="1" inputmode="numeric" value="25" required>
+            </div>
+            <p class="hint">0 % = keine Punkte. Bullseye und NULL haben keine benachbarten Zahlenfelder.</p>
+            <p class="hint" id="legacy-scoring" hidden>Dein bisheriges Spiel verwendet 0 % / 0 %, damit die alte Wertung erhalten bleibt.</p>
+        </fieldset>
         <button type="submit">Einstellungen speichern</button>
         <p id="status" role="status"></p>
         <button type="submit" id="open-game">Zur Spielseite</button>
@@ -82,6 +96,12 @@
     const status = document.getElementById("status");
     const nameInputs = [];
     const nameRows = [];
+    const near1Input = document.getElementById("near1");
+    const near2Input = document.getElementById("near2");
+    const validPercent = (n) => Number.isInteger(n) && n >= 0 && n <= 100;
+    // Keep the original signature for exact-hit-only matches (including old saves).
+    const signatureFor = (players, near1, near2) => near1 === 0 && near2 === 0
+        ? JSON.stringify(players) : JSON.stringify({ players, near1, near2 });
 
     function selectedPlayerCount() {
         return Number(countOptions.find((option) => option.checked).value);
@@ -115,6 +135,17 @@
             saved.players.forEach((name, i) => {
                 if (typeof name === "string") nameInputs[i].value = name.slice(0, 40);
             });
+            if (validPercent(saved.near1) && validPercent(saved.near2)) {
+                near1Input.value = saved.near1;
+                near2Input.value = saved.near2;
+            } else {
+                const oldGame = JSON.parse(localStorage.getItem("blitz_multiplayer_game_v1"));
+                if (oldGame?.signature === JSON.stringify(saved.players) && oldGame?.history?.length) {
+                    near1Input.value = 0;
+                    near2Input.value = 0;
+                    document.getElementById("legacy-scoring").hidden = false;
+                }
+            }
         }
     } catch {
         // Keep defaults if stored settings are unavailable or invalid.
@@ -128,16 +159,22 @@
         const players = nameInputs.slice(0, selectedPlayerCount()).map((input, i) =>
             input.value.trim() || "Spieler " + (i + 1)
         );
+        const near1 = near1Input.valueAsNumber;
+        const near2 = near2Input.valueAsNumber;
+        if (!validPercent(near1) || !validPercent(near2)) {
+            status.textContent = "Bitte gib zwei ganze Prozentwerte von 0 bis 100 ein.";
+            return;
+        }
         try {
             let savedGame = null;
             try { savedGame = JSON.parse(localStorage.getItem("blitz_multiplayer_game_v1")); } catch {}
-            const signature = JSON.stringify(players);
+            const signature = signatureFor(players, near1, near2);
             if (savedGame?.signature !== signature && savedGame?.history?.length &&
-                !window.confirm("Andere Spieler gewählt. Mit einer neuen Runde wird der alte Spielstand ersetzt. Möchtest du fortfahren?")) {
-                status.textContent = "Wähle die bisherigen Spieler, um das alte Spiel zu öffnen und zu exportieren.";
+                !window.confirm("Andere Spieler oder Wertung gewählt. Mit einer neuen Runde wird der alte Spielstand ersetzt. Möchtest du fortfahren?")) {
+                status.textContent = "Wähle die bisherigen Spieler und Prozentwerte, um das alte Spiel zu öffnen und zu exportieren.";
                 return;
             }
-            localStorage.setItem(storageKey, JSON.stringify({ players }));
+            localStorage.setItem(storageKey, JSON.stringify({ players, near1, near2 }));
             if (event.submitter?.id === "open-game") {
                 window.location.assign("lightning-multiplayer.html");
                 return;

@@ -79,6 +79,16 @@
     color: white;
    }
 
+   .number.flashNear1 {
+    background-color: #e18b00;
+    color: #222;
+   }
+
+   .number.flashNear2 {
+    background-color: #f3cf54;
+    color: #222;
+   }
+
    .number.flashMiss {
     background-color: #dc3545;
     color: white;
@@ -153,6 +163,10 @@
     .actions { margin-top: 12px; }
     .history { font-size: 14px; }
     .history p { margin: 3px 0; overflow-wrap: anywhere; }
+    #last-result { text-align: center; min-height: 1.25em; font-weight: bold; margin: 4px 0 8px; }
+    #last-result[data-result="hit"] { color: #22783a; }
+    #last-result[data-result="near1"], #last-result[data-result="near2"] { color: #985600; }
+    #last-result[data-result="miss"] { color: #b31b2c; }
     .hint { color: #555; font-size: 14px; }
     @media (max-width: 380px) { .number.special { font-size: 21px; } #last { font-size: 18px; } }
 </style>
@@ -174,6 +188,7 @@
             <div>Last: <span id="lastNumber">—</span></div>
             <div>Ziel: <strong id="target">1</strong></div>
         </div>
+        <p id="last-result" aria-live="polite">—</p>
         <div class="grid" id="numberGrid" aria-label="Wurfeingabe"></div>
         <div class="actions">
             <button type="button" class="action" id="undo">UNDO</button>
@@ -184,6 +199,6 @@
         <p class="hint" id="storage-warning" hidden>Der Browser konnte den Spielstand nicht speichern.</p>
     </section>
 </div>
-<script src="darts-multiplayer.js"></script>
+<script src="lightning-multiplayer.js"></script>
 </body>
 </html>
